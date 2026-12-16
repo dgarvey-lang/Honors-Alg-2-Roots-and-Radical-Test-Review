@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radicals whiteboard showdown</title>
+<meta name="claude:search" content="A classroom whiteboard showdown review game for powers, roots and radicals. The teacher picks a question from a category board, every team works it on a mini whiteboard against a timer, then the answer and worked steps are revealed and correct teams get points. Includes a wagered final showdown question and a tiebreaker, drawn as a whiteboard with marker-colored teams. Similar to a Jeopardy-style quiz board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--wall:light-dark(#2f6f73,#13282a);--wall2:light-dark(#285f63,#0f2123);
+--board:light-dark(#fbfcfa,#eef0ec);--ink:#1b1f24;--soft:#5b636b;
+--frame:light-dark(#c3c9ce,#8d969c);--frame2:light-dark(#9aa2a8,#646c72);
+--blue:#1f4fd1;--red:#d6332a;--green:#1d8f4e;--orange:#e07a12;--purple:#7a3bbd;--black:#22262b;
+--on-wall:#f4f7f5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--on-wall);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid transparent;padding:6px 16px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw) 28px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between;margin-bottom:14px}
+h1{font:400 clamp(30px,4.4vw,50px)/1.05 "Permanent Marker",cursive;margin:0;color:var(--on-wall)}
+h1 small{display:block;font:700 16px/1.4 Nunito,sans-serif;opacity:.85;margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.ghost{background:transparent;color:var(--on-wall);border-color:color-mix(in srgb,var(--on-wall) 45%,transparent)}
+.ghost:hover{background:color-mix(in srgb,var(--on-wall) 12%,transparent)}
+.pri{background:var(--blue);color:#fff}
+.pri:hover{filter:brightness(1.1)}
+.warn{background:var(--red);color:#fff}
+.ok{background:var(--green);color:#fff}
+/* whiteboard */
+.wb{position:relative;background:var(--board);color:var(--ink);border-radius:8px;
+border:14px solid var(--frame);box-shadow:inset 0 0 0 2px var(--frame2),0 14px 0 -4px rgba(0,0,0,.22),0 24px 40px rgba(0,0,0,.25);
+padding:clamp(14px,2.4vw,30px);min-height:52vh;
+background-image:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 48%,transparent 56%),radial-gradient(ellipse at 80% 20%,rgba(120,130,140,.06),transparent 60%)}
+.tray{height:18px;margin:-4px 4% 0;background:linear-gradient(var(--frame),var(--frame2));border-radius:0 0 10px 10px;position:relative;box-shadow:0 8px 14px rgba(0,0,0,.25)}
+.tray i{position:absolute;top:-9px;height:12px;width:min(74px,9%);border-radius:6px 3px 3px 6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tray i::after{content:"";position:absolute;right:-12px;top:2px;width:14px;height:8px;border-radius:0 5px 5px 0;background:inherit;filter:brightness(.8)}
+.tray i:nth-child(1){left:12%;background:var(--blue)}.tray i:nth-child(2){left:24%;background:var(--red)}
+.tray i:nth-child(3){left:36%;background:var(--green)}.tray i:nth-child(4){right:14%;width:min(90px,12%);background:#e6e1d6;box-shadow:inset 0 -5px 0 #3a3f45}
+.tray i:nth-child(4)::after{display:none}
+/* board grid */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px clamp(6px,1vw,12px)}
+.cat{font:400 clamp(14px,1.6vw,20px)/1.1 "Permanent Marker",cursive;text-align:center;padding:6px 2px 10px;border-bottom:3px solid currentColor;margin-bottom:4px;min-height:58px;display:flex;align-items:end;justify-content:center}
+.tile{font:400 clamp(22px,3vw,38px)/1 "Permanent Marker",cursive;background:transparent;border:3px dashed currentColor;border-radius:14px;min-height:clamp(58px,9vh,92px);color:inherit;transition:transform .12s}
+.tile:hover{transform:rotate(-2deg) scale(1.04);background:color-mix(in srgb,currentColor 8%,transparent)}
+.tile.done{opacity:.22;border-style:solid;text-decoration:line-through}
+.finals{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+.finals button{font:400 22px "Permanent Marker",cursive;background:var(--ink);color:#fff;padding:8px 26px}
+.finals button.tb{background:transparent;color:var(--ink);border-color:var(--ink)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{min-height:48px}}
+.col{display:flex;flex-direction:column;gap:clamp(6px,1vw,12px)}
+/* question view */
+.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.tag{font:400 clamp(18px,2.2vw,26px) "Permanent Marker",cursive}
+.prompt{font-weight:800;font-size:clamp(18px,2vw,24px);color:var(--soft);margin:4px 0 0}
+.math{font-size:clamp(26px,4.6vw,60px);text-align:center;padding:clamp(12px,3vh,36px) 0;overflow-x:auto;overflow-y:hidden}
+.math .katex-display{margin:0}
+.given{text-align:center;font-size:clamp(18px,2.4vw,28px);overflow-x:auto}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:400 26px "Permanent Marker",cursive}
+.ring.out span{color:var(--red)}
+.boardsup{font:400 clamp(28px,4vw,48px) "Permanent Marker",cursive;color:var(--red);text-align:center;margin:0}
+.ans{border-top:3px dashed #c8ccd0;margin-top:10px;padding-top:12px}
+.ans h3{font:400 24px "Permanent Marker",cursive;margin:0;color:var(--green)}
+.ans .math{font-size:clamp(24px,3.8vw,48px);padding:6px 0;color:var(--green)}
+.steps{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:6px;font-size:clamp(16px,1.8vw,22px)}
+.steps li{display:flex;gap:10px;align-items:baseline;overflow-x:auto}
+.steps li b{flex:none;font:400 18px "Permanent Marker",cursive;color:var(--blue)}
+.note{color:var(--soft);font-weight:700;margin:8px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.actions .sp{flex:1}
+.ctl{background:#e9ecef;color:var(--ink);border-color:#c9ced3}
+.ctl:hover{background:#dde1e5}
+/* scoreboard */
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:22px}
+.team{background:var(--wall2);border:3px solid var(--c);border-radius:14px;padding:10px 12px;display:grid;gap:4px;position:relative}
+.team.lead::before{content:"Leading";position:absolute;top:-12px;right:10px;background:var(--c);color:#fff;font-weight:800;font-size:13px;padding:1px 8px;border-radius:8px}
+.team input.nm{background:transparent;border:0;border-bottom:2px dashed transparent;color:var(--on-wall);font-weight:800;font-size:16px;padding:2px 0;width:100%}
+.team input.nm:hover,.team input.nm:focus{border-bottom-color:color-mix(in srgb,var(--on-wall) 50%,transparent);outline:none}
+.score{font:400 clamp(30px,3.6vw,44px)/1 "Permanent Marker",cursive;color:var(--on-wall)}
+.score .dot{display:inline-block;width:.42em;height:.42em;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:middle}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{padding:4px 10px;background:color-mix(in srgb,var(--on-wall) 14%,transparent);color:var(--on-wall);min-width:44px}
+.mark{background:transparent!important;border-color:var(--c)!important;color:var(--on-wall)!important;flex:1}
+.mark[aria-pressed=true]{background:var(--c)!important;color:#fff!important}
+.team input.wg{width:100%;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--c);background:var(--board);color:var(--ink)}
+.flash{animation:fl .6s ease 2}
+@keyframes fl{50%{transform:scale(1.08)}}
+.pop{animation:pp .5s ease}
+@keyframes pp{40%{transform:translateY(-6px) scale(1.06)}}
+dialog{border:0;border-radius:16px;max-width:560px;width:calc(100% - 32px);background:var(--board);color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font:400 28px "Permanent Marker",cursive;margin:0 0 8px}
+dialog label{display:block;font-weight:800;margin:12px 0 4px}
+dialog input{font-size:16px;padding:10px;border-radius:8px;border:2px solid #c9ced3;width:100%}
+.keys{color:var(--soft);font-size:14px}
+.hidden{display:none!important}
+.foot{opacity:.8;font-size:14px;margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Whiteboard showdown<small>Powers, roots &amp; radicals review · every team answers every question</small></h1>
+    <div class="tools">
+      <button class="ghost" id="b-home" type="button">Board</button>
+      <button class="ghost" id="b-undo" type="button">Undo</button>
+      <button class="ghost" id="b-set" type="button">Settings</button>
+      <button class="ghost" id="b-new" type="button">New game</button>
+    </div>
+  </header>
+
+  <section class="wb" id="stage" aria-live="polite"></section>
+  <div class="tray" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <section class="teams" id="teams" aria-label="Scoreboard"></section>
+  <p class="foot">Click a team's name to rename it. Keys in a question: Space starts or pauses the timer, A shows the answer, Esc returns to the board.</p>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="setform">
+    <h2>Settings</h2>
+    <label for="s-time">Seconds per question</label>
+    <input id="s-time" type="number" min="10" max="600" step="5">
+    <label for="s-teams">Number of teams (2–6)</label>
+    <input id="s-teams" type="number" min="2" max="6">
+    <div class="actions"><span class="sp"></span><button class="ctl" value="cancel" type="submit">Cancel</button><button class="pri" value="ok" type="submit" id="s-save">Save</button></div>
+  </form>
+</dialog>
+<dialog id="dlg2">
+  <form method="dialog">
+    <h2>Start a new game?</h2>
+    <p>This clears every score and marks all questions as unplayed. Team names stay.</p>
+    <div class="actions"><span class="sp"></span><button class="ctl" value="cancel" type="submit">Keep playing</button><button class="warn" value="ok" type="submit">New game</button></div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const CATS=[
+ {n:'Exponent power-ups',c:'var(--blue)',qs:[
+  {p:'Simplify.',q:'(-64)^{\\frac{2}{3}}',a:'16',s:['(-64)^{\\frac23}=\\left(\\sqrt[3]{-64}\\right)^2','=(-4)^2=16']},
+  {p:'Simplify.',q:'-16^{\\frac{3}{4}}',a:'-8',s:['\\text{The negative is not in the base: } -\\left(16^{\\frac34}\\right)','=-\\left(\\sqrt[4]{16}\\right)^3=-(2)^3=-8']},
+  {p:'Simplify.',q:'25^{-\\frac{3}{2}}',a:'\\dfrac{1}{125}',s:['25^{-\\frac32}=\\dfrac{1}{25^{\\frac32}}','=\\dfrac{1}{\\left(\\sqrt{25}\\right)^3}=\\dfrac{1}{5^3}=\\dfrac1{125}']},
+  {p:'Simplify. Write as a single radical.',q:'\\sqrt[3]{9}\\cdot\\sqrt{3}',a:'3\\sqrt[6]{3}',s:['3^{\\frac23}\\cdot 3^{\\frac12}=3^{\\frac46+\\frac36}','=3^{\\frac76}=3^{1}\\cdot3^{\\frac16}=3\\sqrt[6]{3}']},
+  {p:'Simplify. Write as a single radical.',q:'\\dfrac{\\sqrt[4]{8}}{\\sqrt[3]{2}}',a:'\\sqrt[12]{32}',s:['\\dfrac{2^{\\frac34}}{2^{\\frac13}}=2^{\\frac{9}{12}-\\frac{4}{12}}','=2^{\\frac5{12}}=\\sqrt[12]{2^5}=\\sqrt[12]{32}']}
+ ]},
+ {n:'Radical makeover',c:'var(--red)',qs:[
+  {p:'Simplify.',q:'\\sqrt{3}\\left(2\\sqrt{3}-\\sqrt{7}\\right)',a:'6-\\sqrt{21}',s:['2\\sqrt9-\\sqrt{21}','=2(3)-\\sqrt{21}=6-\\sqrt{21}']},
+  {p:'Simplify.',q:'\\left(3+\\sqrt5\\right)\\left(2-4\\sqrt5\\right)',a:'-14-10\\sqrt5',s:['\\text{FOIL: }6-12\\sqrt5+2\\sqrt5-4\\sqrt{25}','=6-10\\sqrt5-20=-14-10\\sqrt5']},
+  {p:'Simplify.',q:'\\sqrt[3]{54a^{7}b^{11}}',a:'3a^{2}b^{3}\\sqrt[3]{2ab^{2}}',s:['\\sqrt[3]{27\\cdot2\\cdot a^{6}\\cdot a\\cdot b^{9}\\cdot b^{2}}','=3a^2b^3\\sqrt[3]{2ab^2}']},
+  {p:'Simplify.',q:'\\sqrt[6]{27x^{15}}',a:'x^{2}\\sqrt{3x}',s:['=3^{\\frac36}\\,x^{\\frac{15}{6}}=3^{\\frac12}\\,x^{\\frac52}','=x^{2}\\cdot x^{\\frac12}\\cdot 3^{\\frac12}=x^2\\sqrt{3x}']},
+  {p:'Simplify.',q:'5\\sqrt{\\dfrac{b}{5}}+b\\sqrt{\\dfrac{5}{b}}',a:'2\\sqrt{5b}',s:['5\\cdot\\dfrac{\\sqrt{5b}}{5}+b\\cdot\\dfrac{\\sqrt{5b}}{b}','=\\sqrt{5b}+\\sqrt{5b}=2\\sqrt{5b}']}
+ ]},
+ {n:'Rationalize it',c:'var(--green)',qs:[
+  {p:'Simplify. No radicals in the denominator.',q:'\\sqrt[4]{\\dfrac{25}{9}}',a:'\\dfrac{\\sqrt{15}}{3}',s:['\\sqrt[4]{\\dfrac{5^2}{3^2}}=\\dfrac{\\sqrt5}{\\sqrt3}','=\\dfrac{\\sqrt5}{\\sqrt3}\\cdot\\dfrac{\\sqrt3}{\\sqrt3}=\\dfrac{\\sqrt{15}}{3}']},
+  {p:'Simplify.',q:'\\dfrac{\\sqrt[4]{96a^{10}b^{13}}}{\\sqrt[4]{6a^{2}b}}',a:'2a^{2}b^{3}',s:['\\sqrt[4]{\\dfrac{96a^{10}b^{13}}{6a^2b}}=\\sqrt[4]{16a^{8}b^{12}}','=2a^2b^3']},
+  {p:'Simplify. No radicals in the denominator.',q:'\\dfrac{4}{3\\sqrt{2}-5}',a:'-\\dfrac{12\\sqrt2+20}{7}',s:['\\text{Multiply by the conjugate: }\\dfrac{4}{3\\sqrt2-5}\\cdot\\dfrac{3\\sqrt2+5}{3\\sqrt2+5}','=\\dfrac{12\\sqrt2+20}{18-25}=\\dfrac{12\\sqrt2+20}{-7}']},
+  {p:'Simplify. No radicals in the denominator. (x > 0)',q:'\\dfrac{\\sqrt[4]{5x}}{\\sqrt[4]{2x^{3}}}',a:'\\dfrac{\\sqrt[4]{40x^{2}}}{2x}',s:['\\sqrt[4]{\\dfrac{5}{2x^2}}\\cdot\\sqrt[4]{\\dfrac{8x^2}{8x^2}}','=\\dfrac{\\sqrt[4]{40x^2}}{\\sqrt[4]{16x^4}}=\\dfrac{\\sqrt[4]{40x^2}}{2x}']},
+  {p:'Simplify. No radicals in the denominator. (x, y > 0)',q:'\\sqrt{\\dfrac{3x^{7}}{10y^{5}}}',a:'\\dfrac{x^{3}\\sqrt{30xy}}{10y^{3}}',s:['\\dfrac{x^3\\sqrt{3x}}{y^2\\sqrt{10y}}\\cdot\\dfrac{\\sqrt{10y}}{\\sqrt{10y}}','=\\dfrac{x^3\\sqrt{30xy}}{y^2\\cdot10y}=\\dfrac{x^3\\sqrt{30xy}}{10y^3}']}
+ ]},
+ {n:'Domain & range',c:'var(--orange)',qs:[
+  {p:'State the domain and range.',q:'y=-4+\\sqrt[3]{x+6}',a:'D:\\ \\text{all reals}\\quad R:\\ \\text{all reals}',s:['\\text{Cube roots accept any input, including negatives,}','\\text{and they output every real number.}']},
+  {p:'State the domain and range.',q:'y=5-\\sqrt{x-2}',a:'D:\\ x\\ge2\\quad R:\\ y\\le5',s:['x-2\\ge0\\ \\Rightarrow\\ x\\ge2','\\sqrt{x-2}\\ge0,\\ \\text{so } 5-\\sqrt{x-2}\\le5']},
+  {p:'State the domain and range.',q:'y=2\\sqrt{3-x}+1',a:'D:\\ x\\le3\\quad R:\\ y\\ge1',s:['3-x\\ge0\\ \\Rightarrow\\ x\\le3','2\\sqrt{3-x}\\ge0,\\ \\text{so } y\\ge1']},
+  {p:'State the domain and range.',q:'y=-x^{2}+6x-2',a:'D:\\ \\text{all reals}\\quad R:\\ y\\le7',s:['\\text{Vertex: } x=-\\dfrac{b}{2a}=-\\dfrac{6}{-2}=3','y=-9+18-2=7;\\ \\text{opens down, so } y\\le7']},
+  {p:'State the domain and range.',q:'y=-3\\sqrt[3]{2-x}',a:'D:\\ \\text{all reals}\\quad R:\\ \\text{all reals}',s:['\\text{Odd index: no restriction on } 2-x','\\text{Flips and stretches don\\u2019t limit a cube root\\u2019s outputs.}']}
+ ]},
+ {n:'Solve it',c:'var(--purple)',qs:[
+  {p:'Solve.',q:'27=(9x)^{\\frac{3}{2}}',a:'x=1',s:['\\text{Raise both sides to } \\tfrac23:\\ 27^{\\frac23}=9x','9=9x\\ \\Rightarrow\\ x=1']},
+  {p:'Solve.',q:'4=\\sqrt{10+\\sqrt{3x}}',a:'x=12',s:['16=10+\\sqrt{3x}\\ \\Rightarrow\\ \\sqrt{3x}=6','3x=36\\ \\Rightarrow\\ x=12']},
+  {p:'Solve. Check for extraneous solutions.',q:'\\sqrt{x+7}=x+1',a:'x=2',s:['x+7=x^2+2x+1\\ \\Rightarrow\\ x^2+x-6=0','(x+3)(x-2)=0\\ \\Rightarrow\\ x=-3,\\ 2','\\text{Check } -3:\\ \\sqrt4=2\\ne-2\\ \\text{(extraneous)}.\\ \\ x=2:\\ 3=3\\ \\checkmark']},
+  {p:'Solve.',q:'-3+2(x+4)^{\\frac{2}{3}}=15',a:'x=23\\ \\text{or}\\ x=-31',s:['2(x+4)^{\\frac23}=18\\ \\Rightarrow\\ (x+4)^{\\frac23}=9','x+4=\\pm9^{\\frac32}=\\pm27','x=23\\ \\text{or}\\ x=-31']},
+  {p:'Solve.',q:'(2x+1)^{\\frac{3}{2}}\\le 27',a:'-\\tfrac12\\le x\\le 4',s:['\\text{Raise to } \\tfrac23:\\ 2x+1\\le9\\ \\Rightarrow\\ x\\le4','\\text{The square root needs } 2x+1\\ge0\\ \\Rightarrow\\ x\\ge-\\tfrac12','-\\tfrac12\\le x\\le4']}
+ ]},
+ {n:'Inverses & combos',c:'var(--black)',qs:[
+  {p:'Find the inverse.',q:'y=3x+8',a:'y=\\dfrac{x-8}{3}',s:['\\text{Swap: } x=3y+8','x-8=3y\\ \\Rightarrow\\ y=\\dfrac{x-8}{3}']},
+  {p:'Using the functions below, find:',g:true,q:'f(x)-g(x)',a:'-2x^{2}+3x+1',s:['(3x-4)-(2x^2-5)','=3x-4-2x^2+5=-2x^2+3x+1']},
+  {p:'Using the functions below, find:',g:true,q:'g\\big(f(-1)\\big)',a:'93',s:['f(-1)=3(-1)-4=-7','g(-7)=2(49)-5=93']},
+  {p:'Find the inverse.',q:'y=6-\\sqrt[3]{x+4}',a:'y=(6-x)^{3}-4',s:['\\text{Swap: } x=6-\\sqrt[3]{y+4}\\ \\Rightarrow\\ \\sqrt[3]{y+4}=6-x','y+4=(6-x)^3\\ \\Rightarrow\\ y=(6-x)^3-4']},
+  {p:'Using the functions below, find:',g:true,q:'f(x)\\cdot g(x)',a:'6x^{3}-8x^{2}-15x+20',s:['(3x-4)(2x^2-5)','=6x^3-15x-8x^2+20=6x^3-8x^2-15x+20']}
+ ]}
+];
+const FINAL={p:'Solve. Check your answer.',q:'\\sqrt{x+9}-\\sqrt{x}=1',a:'x=16',s:['\\sqrt{x+9}=1+\\sqrt x\\ \\Rightarrow\\ x+9=1+2\\sqrt x+x','8=2\\sqrt x\\ \\Rightarrow\\ \\sqrt x=4\\ \\Rightarrow\\ x=16','\\text{Check: } \\sqrt{25}-\\sqrt{16}=5-4=1\\ \\checkmark']};
+const TIE=[
+ {p:'Tiebreaker: find the inverse.',q:'y=2+\\sqrt{x-5}',a:'y=(x-2)^{2}+5,\\ \\ x\\ge2',s:['\\text{Swap: } x=2+\\sqrt{y-5}\\ \\Rightarrow\\ x-2=\\sqrt{y-5}','y=(x-2)^2+5,\\ \\text{with } x\\ge2 \\text{ (range of the original)}']},
+ {p:'Tiebreaker: using the functions below, find:',g:true,q:'g\\big(f(x)\\big)',a:'18x^{2}-48x+27',s:['2(3x-4)^2-5=2(9x^2-24x+16)-5','=18x^2-48x+32-5=18x^2-48x+27']}
+];
+const GIVEN='f(x)=3x-4\\qquad g(x)=2x^{2}-5';
+const COLORS=['var(--blue)','var(--red)','var(--green)','var(--orange)','var(--purple)','var(--black)'];
+const NAMES=['Blue','Red','Green','Orange','Purple','Black'];
+const KEY='wb-showdown-v1';
+
+let S;
+const fresh=()=>({teams:[0,1,2,3].map(i=>({name:'Team '+NAMES[i],score:0})),used:{},secs:90,hist:[],view:'board'});
+function load(d){
+  if(d&&d.teams) return d;
+  try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.teams)return x}catch(e){}
+  return fresh();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const stage=$('stage'),teamsEl=$('teams');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tex(el,t,display){
+  if(window.katex){try{katex.render(t,el,{displayMode:!!display,throwOnError:false});return}catch(e){}}
+  el.textContent=t;
+}
+function texAll(root){root.querySelectorAll('[data-tex]').forEach(e=>tex(e,e.dataset.tex,e.dataset.d==='1'))}
+
+/* ---------- timer ---------- */
+let T={left:0,run:false,end:0,id:0};
+let actx=null;
+function beep(){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);
+      g.gain.setValueAtTime(.18,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d+.2);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.22)})}catch(e){}
+}
+function timerReset(){clearInterval(T.id);T={left:S.secs,run:false,end:0,id:0};drawTimer()}
+function timerToggle(){
+  if(!$('ring'))return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
+  if(T.run){T.left=Math.max(0,(T.end-Date.now())/1000);T.run=false;clearInterval(T.id)}
+  else{if(T.left<=0)T.left=S.secs;T.end=Date.now()+T.left*1000;T.run=true;T.id=setInterval(tick,200)}
+  drawTimer();
+}
+function tick(){
+  T.left=Math.max(0,(T.end-Date.now())/1000);
+  if(T.left<=0){clearInterval(T.id);T.run=false;beep();const b=$('bup');if(b)b.classList.remove('hidden')}
+  drawTimer();
+}
+function drawTimer(){
+  const r=$('ring');if(!r)return;
+  const f=S.secs?T.left/S.secs:0;
+  r.querySelector('.arc').style.strokeDashoffset=String(239*(1-f));
+  r.querySelector('span').textContent=Math.ceil(T.left);
+  r.classList.toggle('out',T.left<=10);
+  const b=$('tgo');if(b)b.textContent=T.run?'Pause':(T.left<S.secs&&T.left>0?'Resume':'Start timer');
+}
+
+/* ---------- views ---------- */
+let cur=null; // {kind:'q'|'final'|'tie', ci, qi, revealed, marks:[], wagers:[], locked}
+function push(){S.hist.push(JSON.stringify({t:S.teams,u:S.used}));if(S.hist.length>40)S.hist.shift()}
+
+function renderBoard(){
+  cur=null;timerReset();
+  stage.innerHTML=`<div class="grid">${CATS.map((c,ci)=>`<div class="col" style="color:${c.c}"><div class="cat">${esc(c.n)}</div>${c.qs.map((q,qi)=>`<button type="button" class="tile${S.used[ci+'-'+qi]?' done':''}" data-ci="${ci}" data-qi="${qi}" aria-label="${esc(c.n)} for ${(qi+1)*100}${S.used[ci+'-'+qi]?', played':''}">${(qi+1)*100}</button>`).join('')}</div>`).join('')}</div>
+  <div class="finals"><button type="button" id="go-final">Final showdown</button><button type="button" class="tb" id="go-tie">Tiebreaker</button></div>`;
+  renderTeams();
+}
+
+function qHTML(q,label,color){
+  return `<div class="qtop"><div><div class="tag" style="color:${color}">${esc(label)}</div><p class="prompt">${esc(q.p)}</p></div>
+   <div class="timer"><div class="ring" id="ring"><svg viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="38" fill="none" stroke="#e3e6e9" stroke-width="8"/><circle class="arc" cx="43" cy="43" r="38" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="239" stroke-dashoffset="0"/></svg><span></span></div>
+   <button type="button" class="ctl" id="tgo">Start timer</button><button type="button" class="ctl" id="trs">Reset</button></div></div>
+   ${q.g?`<div class="given" data-tex="${esc(GIVEN)}" data-d="1"></div>`:''}
+   <div class="math" style="color:${color}" data-tex="${esc(q.q)}" data-d="1"></div>
+   <p class="boardsup hidden" id="bup">Boards up!</p>
+   <div class="ans hidden" id="ans"><h3>Answer</h3><div class="math" data-tex="${esc(q.a)}" data-d="1"></div>
+   <ol class="steps">${q.s.map((s,i)=>`<li><b>${i+1}.</b><span data-tex="${esc(s)}"></span></li>`).join('')}</ol></div>`;
+}
+
+function openQ(ci,qi){
+  const c=CATS[ci],q=c.qs[qi],v=(qi+1)*100;
+  cur={kind:'q',ci,qi,v,revealed:false,marks:S.teams.map(()=>false)};
+  stage.innerHTML=qHTML(q,`${c.n} · ${v}`,c.c)+`<p class="note hidden" id="hint">Tap each team that got it right below, then award the points.</p>
+   <div class="actions"><button type="button" class="ctl" id="back">Back to board</button><span class="sp"></span>
+   <button type="button" class="pri" id="reveal">Show answer</button><button type="button" class="ok hidden" id="award">Award ${v} points</button></div>`;
+  texAll(stage);timerReset();renderTeams();
+}
+
+function openTie(){
+  const i=(S.tie||0)%TIE.length;S.tie=i+1;save();
+  const q=TIE[i];
+  cur={kind:'q',ci:-1,qi:-1,v:100,revealed:false,marks:S.teams.map(()=>false),tie:true};
+  stage.innerHTML=qHTML(q,'Tiebreaker · 100','var(--ink)')+`<p class="note hidden" id="hint">Tap each team that got it right below, then award the points.</p>
+   <div class="actions"><button type="button" class="ctl" id="back">Back to board</button><span class="sp"></span>
+   <button type="button" class="pri" id="reveal">Show answer</button><button type="button" class="ok hidden" id="award">Award 100 points</button></div>`;
+  texAll(stage);timerReset();renderTeams();
+}
+
+function openFinal(){
+  cur={kind:'final',locked:false,revealed:false,wagers:S.teams.map(()=>0),res:S.teams.map(()=>null)};
+  stage.innerHTML=`<div class="tag" style="color:var(--red)">Final showdown</div>
+   <p class="prompt">Each team wagers up to its current score (teams at 0 may wager up to 200). Category: <b>Solving radical equations</b>.</p>
+   <p class="note">Enter wagers on the team cards below, then lock them to show the question.</p>
+   <div class="actions"><button type="button" class="ctl" id="back">Back to board</button><span class="sp"></span><button type="button" class="warn" id="lock">Lock wagers</button></div>`;
+  renderTeams();
+}
+function showFinalQ(){
+  stage.innerHTML=qHTML(FINAL,'Final showdown','var(--red)')+`<p class="note hidden" id="hint">Mark each team right or wrong below, then apply the wagers.</p>
+   <div class="actions"><button type="button" class="ctl" id="back">Back to board</button><span class="sp"></span>
+   <button type="button" class="pri" id="reveal">Show answer</button><button type="button" class="ok hidden" id="apply">Apply wagers</button></div>`;
+  texAll(stage);timerReset();renderTeams();
+}
+
+function reveal(){
+  if(!cur||cur.revealed||!$('ans'))return;
+  cur.revealed=true;$('ans').classList.remove('hidden');$('reveal').classList.add('hidden');
+  ($('award')||$('apply')).classList.remove('hidden');$('hint').classList.remove('hidden');
+  if(T.run)timerToggle();
+  renderTeams();
+}
+
+function award(){
+  push();
+  cur.marks.forEach((m,i)=>{if(m)S.teams[i].score+=cur.v});
+  if(!cur.tie)S.used[cur.ci+'-'+cur.qi]=1;
+  const won=cur.marks.slice();
+  save();renderBoard();
+  teamsEl.querySelectorAll('.team').forEach((t,i)=>{if(won[i])t.classList.add('pop')});
+}
+function applyWagers(){
+  if(cur.res.some(r=>r===null))return;
+  push();
+  cur.res.forEach((r,i)=>{S.teams[i].score+=r?cur.wagers[i]:-cur.wagers[i]});
+  save();renderBoard();
+}
+
+/* ---------- teams ---------- */
+function renderTeams(){
+  const max=Math.max(...S.teams.map(t=>t.score));
+  const lead=S.teams.filter(t=>t.score===max).length===1&&max>0;
+  teamsEl.innerHTML=S.teams.map((t,i)=>{
+    let extra='';
+    if(cur&&cur.kind==='q'&&cur.revealed) extra=`<div class="row"><button type="button" class="mark" data-mark="${i}" aria-pressed="${cur.marks[i]}">${cur.marks[i]?'Correct':'Got it?'}</button></div>`;
+    else if(cur&&cur.kind==='final'&&!cur.locked){const cap=Math.max(t.score,200);extra=`<label class="sr" for="wg-${i}" style="font-size:14px;font-weight:700">Wager (0–${cap})</label><input class="wg" id="wg-${i}" data-wg="${i}" type="number" min="0" max="${cap}" step="10" value="${cur.wagers[i]}">`}
+    else if(cur&&cur.kind==='final'&&cur.revealed) extra=`<div class="row"><button type="button" class="mark" data-res="${i}" data-v="1" aria-pressed="${cur.res[i]===true}">Right +${cur.wagers[i]}</button><button type="button" class="mark" data-res="${i}" data-v="0" aria-pressed="${cur.res[i]===false}" style="--c:var(--red)">Wrong −${cur.wagers[i]}</button></div>`;
+    else if(cur&&cur.kind==='final') extra=`<div style="font-weight:800">Wager: ${cur.wagers[i]}</div>`;
+    else extra=`<div class="row"><button type="button" data-adj="${i}" data-d="-100" aria-label="Subtract 100 from ${esc(t.name)}">−100</button><button type="button" data-adj="${i}" data-d="100" aria-label="Add 100 to ${esc(t.name)}">+100</button></div>`;
+    return `<div class="team${lead&&t.score===max?' lead':''}" style="--c:${COLORS[i]}"><input class="nm" id="tn-${i}" data-nm="${i}" value="${esc(t.name)}" aria-label="Team ${i+1} name"><div class="score"><span class="dot"></span>${t.score}</div>${extra}</div>`;
+  }).join('');
+}
+
+teamsEl.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.adj!=null){push();S.teams[+b.dataset.adj].score+=+b.dataset.d;save();renderTeams()}
+  else if(b.dataset.mark!=null){const i=+b.dataset.mark;cur.marks[i]=!cur.marks[i];renderTeams()}
+  else if(b.dataset.res!=null){cur.res[+b.dataset.res]=b.dataset.v==='1';renderTeams();$('apply').disabled=cur.res.some(r=>r===null)}
+});
+teamsEl.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.nm!=null){S.teams[+t.dataset.nm].name=t.value.slice(0,30);save()}
+  if(t.dataset.wg!=null){const i=+t.dataset.wg,cap=Math.max(S.teams[i].score,200);cur.wagers[i]=Math.min(cap,Math.max(0,Math.round(+t.value||0)))}
+});
+teamsEl.addEventListener('change',e=>{if(e.target.dataset.wg!=null)e.target.value=cur.wagers[+e.target.dataset.wg]});
+
+stage.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ci!=null){openQ(+b.dataset.ci,+b.dataset.qi);return}
+  switch(b.id){
+    case 'go-final':openFinal();break;
+    case 'go-tie':openTie();break;
+    case 'back':renderBoard();break;
+    case 'tgo':timerToggle();break;
+    case 'trs':timerReset();$('bup').classList.add('hidden');break;
+    case 'reveal':reveal();break;
+    case 'award':award();break;
+    case 'lock':cur.locked=true;showFinalQ();break;
+    case 'apply':applyWagers();break;
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,dialog'))return;
+  if(!cur)return;
+  if(e.key===' '&&$('ring')){e.preventDefault();timerToggle()}
+  else if((e.key==='a'||e.key==='A')&&$('reveal'))reveal();
+  else if(e.key==='Escape')renderBoard();
+});
+
+$('b-home').onclick=()=>renderBoard();
+$('b-undo').onclick=()=>{const h=S.hist.pop();if(!h)return;const o=JSON.parse(h);S.teams=o.t;S.used=o.u;save();renderBoard()};
+$('b-set').onclick=()=>{$('s-time').value=S.secs;$('s-teams').value=S.teams.length;$('dlg').showModal()};
+$('dlg').addEventListener('close',()=>{
+  if($('dlg').returnValue!=='ok')return;
+  S.secs=Math.min(600,Math.max(10,Math.round(+$('s-time').value||90)));
+  const n=Math.min(6,Math.max(2,Math.round(+$('s-teams').value||4)));
+  while(S.teams.length<n)S.teams.push({name:'Team '+NAMES[S.teams.length],score:0});
+  S.teams.length=n;save();renderBoard();
+});
+$('b-new').onclick=()=>$('dlg2').showModal();
+$('dlg2').addEventListener('close',()=>{if($('dlg2').returnValue!=='ok')return;S.teams.forEach(t=>t.score=0);S.used={};S.hist=[];S.tie=0;save();renderBoard()});
+
+function start(d){S=load(d);S.hist=S.hist||[];renderBoard()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
